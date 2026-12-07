@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tebak Aktivitas - My Family's Activities at Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 100%);
+            min-height: 100vh;
+            user-select: none;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-fredoka {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Kartu Soal Biru Muda Lembut seperti di gambar */
+        .question-card-bg {
+            background: linear-gradient(180deg, #eff8ff 0%, #e6f4f8 100%);
+            border: 1.5px solid #d5e8f2;
+        }
+
+        /* Tombol Pilihan Jawaban Bersih dengan Ikon */
+        .option-btn {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 3px 0 #cbd5e1;
+            transition: all 0.15s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            border-color: #93c5fd;
+            background-color: #f8fafc;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 0 #93c5fd;
+        }
+        .option-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #cbd5e1;
+        }
+
+        /* State Jawaban Benar (Hijau seperti di gambar) */
+        .option-correct {
+            background-color: #e6f7ed !important;
+            border: 2.5px solid #22c55e !important;
+            box-shadow: 0 4px 0 #16a34a !important;
+            color: #14532d !important;
+        }
+
+        /* State Jawaban Salah */
+        .option-wrong {
+            background-color: #fef2f2 !important;
+            border: 2.5px solid #ef4444 !important;
+            box-shadow: 0 4px 0 #dc2626 !important;
+            color: #7f1d1d !important;
+        }
+
+        /* State Kartu Terpilih & Terjodohkan untuk Game Menjodohkan */
+        .match-selected {
+            background-color: #e0f2fe !important;
+            border: 2.5px solid #0284c7 !important;
+            box-shadow: 0 4px 0 #0369a1 !important;
+            transform: scale(1.02);
+        }
+        .match-solved {
+            background-color: #dcfce7 !important;
+            border: 2px solid #22c55e !important;
+            box-shadow: none !important;
+            opacity: 0.7;
+            cursor: default;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop 0.25s ease-out forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-3 sm:p-6">
+
+    <!-- Container Utama -->
+    <div id="app" class="w-full max-w-3xl bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden p-5 sm:p-8">
+
+        <!-- LAYAR 1: MENU UTAMA -->
+        <main id="screen-menu" class="text-center py-4">
+            <div class="inline-flex items-center gap-2 bg-sky-100 text-sky-700 font-bold px-4 py-1.5 rounded-full text-xs sm:text-sm mb-4">
+                <span>🏡</span> Bahasa Inggris Kelas 3 SD • Pemula
+            </div>
+
+            <div class="flex justify-center mb-3 animate-float">
+                <svg class="w-24 h-24 sm:w-28 sm:h-28" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="60" cy="106" rx="46" ry="9" fill="#E2E8F0"/>
+                    <path d="M24 106 L34 94 H86 L96 106 Z" fill="#FDE68A" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M40 94 L35 106 M60 94 V106 M80 94 L85 106" stroke="#F59E0B" stroke-width="1.5"/>
+                    <circle cx="44" cy="36" r="14" fill="#1E293B"/>
+                    <path d="M30 40 C26 52 28 60 32 62 M58 40 C62 52 60 60 56 62" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+                    <circle cx="44" cy="38" r="11" fill="#FDBA74"/>
+                    <path d="M33 35 C37 28 51 28 55 35" fill="#1E293B"/>
+                    <circle cx="40" cy="38" r="1.5" fill="#1E293B"/>
+                    <circle cx="48" cy="38" r="1.5" fill="#1E293B"/>
+                    <path d="M41 43 Q44 46 47 43" stroke="#9A3412" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M35 51 L30 82 H58 L53 51 Z" fill="#F43F5E"/>
+                    <path d="M38 82 V95 M50 82 V95" stroke="#FDBA74" stroke-width="5" stroke-linecap="round"/>
+                    <ellipse cx="38" cy="96" rx="4" ry="2.5" fill="#1E293B"/>
+                    <ellipse cx="50" cy="96" rx="4" ry="2.5" fill="#1E293B"/>
+                    <path d="M36 55 L56 66" stroke="#FDBA74" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M51 55 L64 62" stroke="#FDBA74" stroke-width="5" stroke-linecap="round"/>
+                    <line x1="54" y1="30" x2="76" y2="84" stroke="#92400E" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M70 82 L82 82 L89 101 L67 101 Z" fill="#FBBF24" stroke="#D97706" stroke-width="1.5" stroke-linejoin="round"/>
+                    <line x1="73" y1="92" x2="72" y2="101" stroke="#D97706" stroke-width="1.5"/>
+                    <line x1="78" y1="92" x2="78" y2="101" stroke="#D97706" stroke-width="1.5"/>
+                    <line x1="83" y1="92" x2="84" y2="101" stroke="#D97706" stroke-width="1.5"/>
+                    <path d="M95 72 L97 77 L102 79 L97 81 L95 86 L93 81 L88 79 L93 77 Z" fill="#38BDF8"/>
+                </svg>
+            </div>
+            <h1 class="font-fredoka text-2xl sm:text-4xl font-bold text-slate-800 mb-2">
+                My Family's Activities at Home
+            </h1>
+            <p class="text-slate-500 text-sm sm:text-base max-w-md mx-auto mb-8">
+                Ayo bantu Siti dan keluarganya menebak aktivitas sehari-hari di rumah dalam bahasa Inggris!
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto">
+                <!-- Tombol Mulai Game Benar atau Salah -->
+                <button onclick="startQuizMode()" class="bg-sky-500 hover:bg-sky-600 text-white font-bold p-5 rounded-2xl shadow-lg shadow-sky-200 transition flex flex-col items-center justify-center gap-2 border-b-4 border-sky-700 active:translate-y-1">
+                    <span class="text-4xl">✅❌</span>
+                    <span class="font-fredoka text-lg sm:text-xl">Benar / Salah</span>
+                    <span class="text-xs text-sky-100 font-normal">Cek pernyataan sesuai gambar</span>
+                </button>
+
+                <!-- Tombol Game Menjodohkan -->
+                <button onclick="startMatchMode()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold p-5 rounded-2xl shadow-lg shadow-amber-200 transition flex flex-col items-center justify-center gap-2 border-b-4 border-amber-700 active:translate-y-1">
+                    <span class="text-4xl">🧩</span>
+                    <span class="font-fredoka text-lg sm:text-xl">Menjodohkan</span>
+                    <span class="text-xs text-amber-100 font-normal">Cocokkan gambar & kalimatnya</span>
+                </button>
+
+                <!-- Tombol Belajar Kosakata -->
+                <button onclick="startLearnMode()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold p-5 rounded-2xl shadow-lg shadow-emerald-200 transition flex flex-col items-center justify-center gap-2 border-b-4 border-emerald-700 active:translate-y-1">
+                    <span class="text-4xl">📖</span>
+                    <span class="font-fredoka text-lg sm:text-xl">Belajar Kata</span>
+                    <span class="text-xs text-emerald-100 font-normal">Lihat kartu & dengar suaranya</span>
+                </button>
+            </div>
+        </main>
+
+        <!-- LAYAR 2: MODE BELAJAR KARTU (FLASHCARD) -->
+        <section id="screen-learn" class="hidden">
+            <div class="flex justify-between items-center mb-4">
+                <button onclick="goHome()" class="text-slate-500 hover:text-slate-800 font-bold text-sm flex items-center gap-1 bg-slate-100 px-3 py-1.5 rounded-xl">
+                    ⬅️ Menu
+                </button>
+                <span class="text-sky-600 font-bold text-sm sm:text-base">
+                    Kartu Belajar (<span id="learn-counter">1 / 8</span>)
+                </span>
+            </div>
+
+            <!-- Kartu Belajar -->
+            <div class="question-card-bg rounded-3xl p-6 sm:p-8 text-center relative mb-6">
+                <button onclick="speakCurrentCard()" class="absolute top-4 right-4 bg-white hover:bg-sky-50 text-slate-700 border border-slate-200 font-bold px-3.5 py-1.5 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition">
+                    <span>🔊</span> Dengar
+                </button>
+
+                <div id="card-emoji" class="text-7xl sm:text-8xl my-4 animate-float">🧹🏠✨</div>
+                <p id="card-room" class="text-xs sm:text-sm font-bold text-slate-500 mb-3">
+                    📍 In the living room (Di ruang tamu)
+                </p>
+
+                <h2 id="card-en" class="font-fredoka text-2xl sm:text-3xl font-bold text-slate-800 mb-1">
+                    Siti is sweeping the floor.
+                </h2>
+                <p id="card-id" class="text-sm sm:text-base text-slate-500 font-semibold">
+                    (Siti sedang menyapu lantai.)
+                </p>
+            </div>
+
+            <div class="flex justify-between items-center gap-3">
+                <button onclick="prevCard()" class="option-btn font-bold text-slate-700 px-5 py-3 rounded-2xl text-sm sm:text-base w-1/2">
+                    ⬅️ Sebelumnya
+                </button>
+                <button onclick="nextCard()" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-3 rounded-2xl text-sm sm:text-base w-1/2 border-b-4 border-sky-700">
+                    Selanjutnya ➡️
+                </button>
+            </div>
+        </section>
+
+        <!-- LAYAR 3: MODE BENAR ATAU SALAH (TRUE OR FALSE) -->
+        <section id="screen-quiz" class="hidden">
+            <!-- Header Soal & Progress Bar -->
+            <div class="flex justify-between items-center mb-2">
+                <div class="flex items-center gap-3">
+                    <button onclick="goHome()" class="text-slate-400 hover:text-slate-700 font-bold text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg transition" title="Kembali ke Menu">
+                        🏠 Menu
+                    </button>
+                    <span class="font-extrabold text-slate-700 text-sm sm:text-base">
+                        Soal <span id="quiz-number">1</span> dari <span id="quiz-total">8</span>
+                    </span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs sm:text-sm font-bold text-amber-600 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-lg">
+                        ⭐ <span id="quiz-score">0</span>
+                    </span>
+                    <span class="font-bold text-sky-600 text-sm sm:text-base">
+                        Benar / Salah
+                    </span>
+                </div>
+            </div>
+
+            <!-- Progress Bar Biru di Atas -->
+            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mb-5">
+                <div id="quiz-progress-bar" class="bg-sky-500 h-full rounded-full transition-all duration-500" style="width: 12.5%;"></div>
+            </div>
+
+            <!-- Kotak Utama Pertanyaan (Biru Muda Lembut) -->
+            <div class="question-card-bg rounded-3xl p-5 sm:p-8 text-center relative mb-6">
+                <!-- Tombol Dengar di Pojok Kanan Atas -->
+                <button id="btn-listen" onclick="speakQuizSentence()" class="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 bg-white hover:bg-sky-50 text-slate-700 border border-slate-200/90 font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition active:scale-95">
+                    <span>🔊</span> Dengar
+                </button>
+
+                <!-- Petunjuk Singkat -->
+                <div class="inline-block bg-white/80 text-sky-700 text-xs font-bold px-3 py-1 rounded-full border border-sky-200/80 mb-2">
+                    Lihat gambarnya! Apakah kalimat ini benar atau salah?
+                </div>
+
+                <!-- Ilustrasi Besar di Tengah -->
+                <div id="quiz-visual" class="text-6xl sm:text-8xl my-3 animate-float tracking-wider flex items-center justify-center min-h-[96px] sm:min-h-[112px]">
+                    🧹🏠✨
+                </div>
+
+                <!-- Keterangan Tempat (Pin Lokasi) -->
+                <p id="quiz-location" class="text-xs sm:text-sm font-bold text-slate-500 mb-3 flex items-center justify-center gap-1">
+                    <span>📍</span> <span>In the living room (Di ruang tamu)</span>
+                </p>
+
+                <!-- Kalimat Pernyataan Bahasa Inggris -->
+                <h2 id="quiz-sentence" class="font-fredoka text-xl sm:text-3xl font-bold text-slate-800 mb-1.5 leading-snug">
+                    "Siti is sweeping the floor."
+                </h2>
+
+                <!-- Terjemahan Bahasa Indonesia di Bawahnya -->
+                <p id="quiz-translation" class="text-xs sm:text-base text-slate-500 font-semibold">
+                    (Siti sedang menyapu lantai.)
+                </p>
+            </div>
+
+            <!-- Pilihan Jawaban Benar / Salah -->
+            <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                <!-- Opsi jawaban diisi otomatis oleh JavaScript -->
+            </div>
+
+            <!-- Umpan Balik & Tombol Lanjut -->
+            <div id="feedback-area" class="hidden mt-5 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50 border border-slate-200 p-3.5 sm:p-4 rounded-2xl animate-pop">
+                <p id="feedback-text" class="font-bold text-sm sm:text-base text-slate-700 text-center sm:text-left">
+                    Hebat! Jawabanmu benar!
+                </p>
+                <button id="next-btn" onclick="nextQuestion()" class="w-full sm:w-auto bg-sky-500 hover:bg-sky-600 text-white font-bold px-6 py-2.5 rounded-xl text-sm sm:text-base shadow-sm transition">
+                    Soal Berikutnya ➡️
+                </button>
+            </div>
+        </section>
+
+        <!-- LAYAR 4: HASIL AKHIR -->
+        <section id="screen-result" class="hidden text-center py-6">
+            <div id="result-icon" class="text-7xl sm:text-8xl mb-3 animate-float">🏆</div>
+            <h2 id="result-title" class="font-fredoka text-3xl sm:text-4xl font-bold text-slate-800 mb-2">
+                Luar Biasa!
+            </h2>
+            <p id="result-desc" class="text-slate-500 text-sm sm:text-base mb-6">
+                Kamu sudah menyelesaikan permainan dengan baik!
+            </p>
+
+            <div class="question-card-bg rounded-3xl p-6 max-w-sm mx-auto mb-7">
+                <p class="text-xs font-bold uppercase tracking-wider text-sky-600 mb-1">Skor Akhir Kamu</p>
+                <div id="result-stars" class="text-4xl my-2">⭐⭐⭐</div>
+                <p class="font-fredoka text-3xl font-bold text-slate-800">
+                    <span id="final-score">80</span> / <span id="final-max">80</span>
+                </p>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+                <button id="btn-play-again" onclick="startQuizMode()" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-6 py-3 rounded-2xl text-sm sm:text-base border-b-4 border-sky-700">
+                    🔄 Main Lagi
+                </button>
+                <button onclick="goHome()" class="option-btn font-bold text-slate-700 px-6 py-3 rounded-2xl text-sm sm:text-base">
+                    🏠 Kembali ke Menu
+                </button>
+            </div>
+        </section>
+
+        <!-- LAYAR 5: MODE MENJODOHKAN (MENCOCOKKAN GAMBAR & KALIMAT) -->
+        <section id="screen-match" class="hidden">
+            <!-- Header Menjodohkan -->
+            <div class="flex justify-between items-center mb-2">
+                <div class="flex items-center gap-3">
+                    <button onclick="goHome()" class="text-slate-400 hover:text-slate-700 font-bold text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg transition">
+                        🏠 Menu
+                    </button>
+                    <span class="font-extrabold text-slate-700 text-sm sm:text-base">
+                        Ronde <span id="match-round">1</span> dari 2
+                    </span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs sm:text-sm font-bold text-amber-600 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-lg">
+                        ⭐ <span id="match-score">0</span>
+                    </span>
+                    <span class="font-bold text-amber-600 text-sm sm:text-base">
+                        Menjodohkan
+                    </span>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mb-4">
+                <div id="match-progress-bar" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 50%;"></div>
+            </div>
+
+            <!-- Kotak Instruksi -->
+            <div class="question-card-bg rounded-2xl p-3.5 sm:p-4 text-center mb-5">
+                <p class="font-bold text-slate-700 text-sm sm:text-base">
+                    🧩 Klik <span class="text-sky-600">Gambar Aktivitas</span> di kiri, lalu klik <span class="text-amber-600">Kalimat Bahasa Inggris</span> yang cocok di kanan!
+                </p>
+            </div>
+
+            <!-- Area Papan Menjodohkan (2 Kolom: Kiri Gambar, Kanan Kalimat) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                <!-- Kolom Kiri: Gambar / Emoji -->
+                <div class="flex flex-col gap-3">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 text-center">1. Pilih Gambar</div>
+                    <div id="match-left-col" class="flex flex-col gap-3">
+                        <!-- Diisi JS -->
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Kalimat Bahasa Inggris -->
+                <div class="flex flex-col gap-3">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 text-center">2. Pilih Kalimatnya</div>
+                    <div id="match-right-col" class="flex flex-col gap-3">
+                        <!-- Diisi JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status / Pesan Singkat di Bawah -->
+            <div id="match-status" class="mt-5 text-center font-bold text-sm sm:text-base text-slate-500 min-h-[28px]">
+                Ayo jodohkan semua pasangan di atas!
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // DATA SOAL: MY FAMILY'S ACTIVITIES AT HOME
+        // Redaksi pernyataan Benar / Salah yang sederhana untuk pemula kelas 3 SD
+        // ==========================================
+        const sitiSweepingSvgLarge = `
+            <svg class="w-28 h-28 sm:w-32 sm:h-32 mx-auto" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Gadis sedang menyapu lantai">
+                <!-- Lantai Ruang Tamu -->
+                <ellipse cx="60" cy="106" rx="46" ry="9" fill="#CBD5E1"/>
+                <path d="M22 106 L33 93 H87 L98 106 Z" fill="#FDE68A" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M40 93 L35 106 M60 93 V106 M80 93 L85 106" stroke="#F59E0B" stroke-width="1.5"/>
+                <!-- Rambut & Kepala Gadis (Siti) -->
+                <circle cx="44" cy="36" r="14" fill="#1E293B"/>
+                <path d="M30 40 C26 52 28 60 32 62 M58 40 C62 52 60 60 56 62" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="44" cy="38" r="11" fill="#FDBA74"/>
+                <path d="M33 35 C37 28 51 28 55 35" fill="#1E293B"/>
+                <circle cx="40" cy="38" r="1.5" fill="#1E293B"/>
+                <circle cx="48" cy="38" r="1.5" fill="#1E293B"/>
+                <path d="M41 43 Q44 46 47 43" stroke="#9A3412" stroke-width="1.5" stroke-linecap="round"/>
+                <!-- Baju & Kaki -->
+                <path d="M35 51 L30 82 H58 L53 51 Z" fill="#F43F5E"/>
+                <path d="M38 82 V95 M50 82 V95" stroke="#FDBA74" stroke-width="5" stroke-linecap="round"/>
+                <ellipse cx="38" cy="96" rx="4" ry="2.5" fill="#1E293B"/>
+                <ellipse cx="50" cy="96" rx="4" ry="2.5" fill="#1E293B"/>
+                <!-- Tangan Memegang Sapu -->
+                <path d="M36 55 L56 66" stroke="#FDBA74" stroke-width="5" stroke-linecap="round"/>
+                <path d="M51 55 L64 62" stroke="#FDBA74" stroke-width="5" stroke-linecap="round"/>
+                <!-- Gagang & Bulu Sapu -->
+                <line x1="54" y1="30" x2="76" y2="84" stroke="#92400E" stroke-width="4" stroke-linecap="round"/>
+                <path d="M70 82 L82 82 L89 101 L67 101 Z" fill="#FBBF24" stroke="#D97706" stroke-width="1.5" stroke-linejoin="round"/>
+                <line x1="73" y1="92" x2="72" y2="101" stroke="#D97706" stroke-width="1.5"/>
+                <line x1="78" y1="92" x2="78" y2="101" stroke="#D97706" stroke-width="1.5"/>
+                <line x1="83" y1="92" x2="84" y2="101" stroke="#D97706" stroke-width="1.5"/>
+                <!-- Kilau Lantai Bersih -->
+                <path d="M95 72 L97 77 L102 79 L97 81 L95 86 L93 81 L88 79 L93 77 Z" fill="#38BDF8"/>
+            </svg>
+        `;
+
+        const sitiSweepingSvgSmall = `
+            <svg class="w-12 h-12 sm:w-14 sm:h-14 shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Gadis sedang menyapu lantai">
+                <ellipse cx="60" cy="106" rx="46" ry="9" fill="#CBD5E1"/>
+                <path d="M22 106 L33 93 H87 L98 106 Z" fill="#FDE68A" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="44" cy="36" r="14" fill="#1E293B"/>
+                <circle cx="44" cy="38" r="11" fill="#FDBA74"/>
+                <path d="M35 51 L30 82 H58 L53 51 Z" fill="#F43F5E"/>
+                <path d="M38 82 V95 M50 82 V95" stroke="#FDBA74" stroke-width="5" stroke-linecap="round"/>
+                <path d="M36 55 L56 66" stroke="#FDBA74" stroke-width="5" stroke-linecap="round"/>
+                <line x1="54" y1="30" x2="76" y2="84" stroke="#92400E" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M70 82 L82 82 L89 101 L67 101 Z" fill="#FBBF24" stroke="#D97706" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+        `;
+
+        const questionsData = [
+            {
+                id: 1,
+                emoji: "👧🏻🧹🟫",
+                visualHtml: sitiSweepingSvgLarge,
+                matchVisualHtml: sitiSweepingSvgSmall,
+                location: "In the living room (Di ruang tamu)",
+                statementEn: "Siti is sweeping the floor.",
+                statementId: "(Siti sedang menyapu lantai.)",
+                isTrue: true,
+                correctExplanation: "Siti is sweeping the floor. (Siti sedang menyapu lantai.)",
+                learnSentence: "Siti is sweeping the floor.",
+                learnTranslation: "(Siti sedang menyapu lantai.)"
+            },
+            {
+                id: 2,
+                emoji: "👩‍🍳🍳🥗",
+                location: "In the kitchen (Di dapur)",
+                statementEn: "Mother is sleeping in the kitchen.",
+                statementId: "(Ibu sedang tidur di dapur.)",
+                isTrue: false,
+                correctExplanation: "Mother is cooking in the kitchen. (Ibu sedang memasak di dapur.)",
+                learnSentence: "Mother is cooking.",
+                learnTranslation: "(Ibu sedang memasak.)"
+            },
+            {
+                id: 3,
+                emoji: "👨🏻📰☕",
+                location: "In the living room (Di ruang tamu)",
+                statementEn: "Father is reading a newspaper.",
+                statementId: "(Ayah sedang membaca koran.)",
+                isTrue: true,
+                correctExplanation: "Father is reading a newspaper. (Ayah sedang membaca koran.)",
+                learnSentence: "Father is reading a newspaper.",
+                learnTranslation: "(Ayah sedang membaca koran.)"
+            },
+            {
+                id: 4,
+                emoji: "👵🏻🌻💧",
+                location: "In the garden (Di taman)",
+                statementEn: "Grandmother is watching TV.",
+                statementId: "(Nenek sedang menonton TV.)",
+                isTrue: false,
+                correctExplanation: "Grandmother is watering the flowers. (Nenek sedang menyiram bunga.)",
+                learnSentence: "Grandmother is watering the flowers.",
+                learnTranslation: "(Nenek sedang menyiram bunga.)"
+            },
+            {
+                id: 5,
+                emoji: "👦🏻📚✏️",
+                location: "In the bedroom (Di kamar tidur)",
+                statementEn: "Udin is studying.",
+                statementId: "(Udin sedang belajar.)",
+                isTrue: true,
+                correctExplanation: "Udin is studying. (Udin sedang belajar.)",
+                learnSentence: "Udin is studying.",
+                learnTranslation: "(Udin sedang belajar.)"
+            },
+            {
+                id: 6,
+                emoji: "👦🏻📺🛋️",
+                location: "In the living room (Di ruang tamu)",
+                statementEn: "Brother is cooking food.",
+                statementId: "(Adik laki-laki sedang memasak makanan.)",
+                isTrue: false,
+                correctExplanation: "Brother is watching TV. (Adik laki-laki sedang menonton TV.)",
+                learnSentence: "Brother is watching TV.",
+                learnTranslation: "(Adik sedang menonton TV.)"
+            },
+            {
+                id: 7,
+                emoji: "👴🏻🍵🪑",
+                location: "On the porch (Di teras rumah)",
+                statementEn: "Grandfather is drinking tea.",
+                statementId: "(Kakek sedang minum teh.)",
+                isTrue: true,
+                correctExplanation: "Grandfather is drinking tea. (Kakek sedang minum teh.)",
+                learnSentence: "Grandfather is drinking tea.",
+                learnTranslation: "(Kakek sedang minum teh.)"
+            },
+            {
+                id: 8,
+                emoji: "👶🏻🛌🌙",
+                location: "In the bedroom (Di kamar tidur)",
+                statementEn: "The baby is sweeping the floor.",
+                statementId: "(Adik bayi sedang menyapu lantai.)",
+                isTrue: false,
+                correctExplanation: "The baby is sleeping. (Adik bayi sedang tidur.)",
+                learnSentence: "The baby is sleeping.",
+                learnTranslation: "(Adik bayi sedang tidur.)"
+            }
+        ];
+
+        // ==========================================
+        // VARIABEL STATE
+        // ==========================================
+        let currentIdx = 0;
+        let score = 0;
+        let answered = false;
+        let learnIdx = 0;
+
+        // ==========================================
+        // MODE BENAR ATAU SALAH (TRUE OR FALSE)
+        // ==========================================
+        function startQuizMode() {
+            currentIdx = 0;
+            score = 0;
+            showScreen('screen-quiz');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            answered = false;
+            const q = questionsData[currentIdx];
+
+            // Update Header & Progress Bar
+            document.getElementById('quiz-number').textContent = currentIdx + 1;
+            document.getElementById('quiz-total').textContent = questionsData.length;
+            document.getElementById('quiz-score').textContent = score;
+            const progressPercent = ((currentIdx + 1) / questionsData.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPercent}%`;
+
+            // Update Isi Kartu Pernyataan
+            const visualEl = document.getElementById('quiz-visual');
+            if (q.visualHtml) {
+                visualEl.innerHTML = q.visualHtml;
+            } else {
+                visualEl.textContent = q.emoji;
+            }
+            document.getElementById('quiz-location').innerHTML = `<span>📍</span> <span>${q.location}</span>`;
+            document.getElementById('quiz-sentence').textContent = `"${q.statementEn}"`;
+            document.getElementById('quiz-translation').textContent = q.statementId;
+
+            // Sembunyikan area feedback
+            document.getElementById('feedback-area').classList.add('hidden');
+
+            // Render Tombol Pilihan Benar (True) dan Salah (False)
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            const choices = [
+                { label: "Benar (True)", value: true, icon: "✅" },
+                { label: "Salah (False)", value: false, icon: "❌" }
+            ];
+
+            choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn rounded-2xl p-4 sm:p-5 flex items-center justify-center gap-3 text-slate-700 font-bold text-lg sm:text-xl min-h-[72px]";
+                btn.innerHTML = `
+                    <span class="text-2xl sm:text-3xl">${choice.icon}</span>
+                    <span>${choice.label}</span>
+                `;
+                btn.onclick = () => checkAnswer(choice.value, btn, q);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function speakQuizSentence() {
+            const q = questionsData[currentIdx];
+            speakText(q.statementEn);
+        }
+
+        function checkAnswer(selectedBool, btnElement, questionObj) {
+            if (answered) return;
+            answered = true;
+
+            const allBtns = document.getElementById('quiz-options').querySelectorAll('button');
+            allBtns.forEach(b => b.disabled = true);
+
+            const feedbackArea = document.getElementById('feedback-area');
+            const feedbackText = document.getElementById('feedback-text');
+            const nextBtn = document.getElementById('next-btn');
+
+            const isCorrect = (selectedBool === questionObj.isTrue);
+
+            if (isCorrect) {
+                playSoundEffect('correct');
+                score += 10;
+                document.getElementById('quiz-score').textContent = score;
+                btnElement.classList.add('option-correct');
+
+                if (questionObj.isTrue) {
+                    feedbackText.innerHTML = `🎉 Benar! Gambar dan kalimatnya sesuai!`;
+                } else {
+                    feedbackText.innerHTML = `🎉 Tepat! Pernyataan itu salah. Yang benar: <span class="text-emerald-600">${questionObj.correctExplanation}</span>`;
+                }
+            } else {
+                playSoundEffect('wrong');
+                btnElement.classList.add('option-wrong', 'animate-shake');
+
+                // Tandai tombol jawaban yang benar dengan warna hijau
+                allBtns.forEach((b, idx) => {
+                    const btnBool = (idx === 0); // Tombol 0 = True, Tombol 1 = False
+                    if (btnBool === questionObj.isTrue) {
+                        b.classList.add('option-correct');
+                    }
+                });
+
+                feedbackText.innerHTML = `💡 Kurang tepat. Yang benar: <span class="text-emerald-600">${questionObj.correctExplanation}</span>`;
+            }
+
+            // Bacakan kalimat aktivitas yang benar agar anak belajar pelafalannya
+            speakText(questionObj.learnSentence);
+
+            nextBtn.textContent = (currentIdx + 1 < questionsData.length) ? "Soal Berikutnya ➡️" : "Lihat Hasil 🏆";
+            feedbackArea.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if (currentIdx + 1 < questionsData.length) {
+                currentIdx++;
+                renderQuestion();
+            } else {
+                showResultScreen();
+            }
+        }
+
+        // ==========================================
+        // LAYAR HASIL AKHIR
+        // ==========================================
+        function showResultScreen(customScore = null, customMax = null, mode = 'quiz') {
+            showScreen('screen-result');
+            const finalScoreVal = customScore !== null ? customScore : score;
+            const maxScore = customMax !== null ? customMax : (questionsData.length * 10);
+            
+            document.getElementById('final-score').textContent = finalScoreVal;
+            document.getElementById('final-max').textContent = maxScore;
+
+            const playAgainBtn = document.getElementById('btn-play-again');
+            playAgainBtn.onclick = mode === 'match' ? startMatchMode : startQuizMode;
+
+            const iconEl = document.getElementById('result-icon');
+            const titleEl = document.getElementById('result-title');
+            const starsEl = document.getElementById('result-stars');
+
+            if (finalScoreVal === maxScore) {
+                iconEl.textContent = "🏆";
+                titleEl.textContent = "Sempurna! Hebat Sekali!";
+                starsEl.textContent = "⭐⭐⭐";
+                speakText("Excellent! Great job!");
+            } else if (finalScoreVal >= maxScore * 0.5) {
+                iconEl.textContent = "🎖️";
+                titleEl.textContent = "Bagus Sekali!";
+                starsEl.textContent = "⭐⭐";
+                speakText("Good job!");
+            } else {
+                iconEl.textContent = "🌟";
+                titleEl.textContent = "Ayo Coba Lagi!";
+                starsEl.textContent = "⭐";
+                speakText("Nice try! Let's play again!");
+            }
+        }
+
+        // ==========================================
+        // MODE MENJODOHKAN (MENCOCOKKAN GAMBAR & KALIMAT)
+        // ==========================================
+        let matchRound = 1;
+        let matchScore = 0;
+        let selectedLeftId = null;
+        let selectedRightId = null;
+        let solvedPairsCount = 0;
+
+        function startMatchMode() {
+            matchRound = 1;
+            matchScore = 0;
+            showScreen('screen-match');
+            setupMatchRound();
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function setupMatchRound() {
+            selectedLeftId = null;
+            selectedRightId = null;
+            solvedPairsCount = 0;
+
+            document.getElementById('match-round').textContent = matchRound;
+            document.getElementById('match-score').textContent = matchScore;
+            document.getElementById('match-progress-bar').style.width = `${(matchRound / 2) * 100}%`;
+            document.getElementById('match-status').textContent = "Pilih gambar di sebelah kiri, lalu pilih kalimat yang tepat!";
+            document.getElementById('match-status').className = "mt-5 text-center font-bold text-sm sm:text-base text-slate-500 min-h-[28px]";
+
+            // Ambil 4 soal per ronde (Ronde 1: soal 1-4, Ronde 2: soal 5-8)
+            const startIndex = (matchRound - 1) * 4;
+            const roundItems = questionsData.slice(startIndex, startIndex + 4);
+
+            const leftItems = shuffleArray(roundItems);
+            const rightItems = shuffleArray(roundItems);
+
+            const leftCol = document.getElementById('match-left-col');
+            const rightCol = document.getElementById('match-right-col');
+            leftCol.innerHTML = '';
+            rightCol.innerHTML = '';
+
+            // Render Kolom Kiri (Gambar & Petunjuk Lokasi)
+            leftItems.forEach(item => {
+                const btn = document.createElement('button');
+                btn.id = `match-left-${item.id}`;
+                btn.className = "option-btn rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 text-left min-h-[76px]";
+                const leftVisual = item.matchVisualHtml
+                    ? item.matchVisualHtml
+                    : `<span class="text-3xl sm:text-4xl">${item.emoji}</span>`;
+                btn.innerHTML = `
+                    ${leftVisual}
+                    <span class="text-xs sm:text-sm font-bold text-slate-500 flex-1 text-right">${item.learnTranslation}</span>
+                `;
+                btn.onclick = () => handleSelectLeft(item.id);
+                leftCol.appendChild(btn);
+            });
+
+            // Render Kolom Kanan (Kalimat Bahasa Inggris + Tombol Suara)
+            rightItems.forEach(item => {
+                const btn = document.createElement('button');
+                btn.id = `match-right-${item.id}`;
+                btn.className = "option-btn rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-2 text-left min-h-[76px]";
+                btn.innerHTML = `
+                    <span class="font-bold text-slate-700 text-sm sm:text-base leading-snug">${item.learnSentence}</span>
+                    <span class="text-lg bg-sky-50 border border-sky-200 px-2 py-1 rounded-lg shrink-0" title="Dengar">🔊</span>
+                `;
+                btn.onclick = () => {
+                    speakText(item.learnSentence);
+                    handleSelectRight(item.id);
+                };
+                rightCol.appendChild(btn);
+            });
+        }
+
+        function handleSelectLeft(id) {
+            const btn = document.getElementById(`match-left-${id}`);
+            if (btn.disabled) return;
+
+            // Reset pilihan kiri sebelumnya
+            document.querySelectorAll('[id^="match-left-"]').forEach(el => {
+                if (!el.disabled) el.classList.remove('match-selected');
+            });
+
+            selectedLeftId = id;
+            btn.classList.add('match-selected');
+            checkMatchPair();
+        }
+
+        function handleSelectRight(id) {
+            const btn = document.getElementById(`match-right-${id}`);
+            if (btn.disabled) return;
+
+            // Reset pilihan kanan sebelumnya
+            document.querySelectorAll('[id^="match-right-"]').forEach(el => {
+                if (!el.disabled) el.classList.remove('match-selected');
+            });
+
+            selectedRightId = id;
+            btn.classList.add('match-selected');
+            checkMatchPair();
+        }
+
+        function checkMatchPair() {
+            if (selectedLeftId === null || selectedRightId === null) return;
+
+            const leftBtn = document.getElementById(`match-left-${selectedLeftId}`);
+            const rightBtn = document.getElementById(`match-right-${selectedRightId}`);
+            const statusEl = document.getElementById('match-status');
+
+            if (selectedLeftId === selectedRightId) {
+                // Pasangan Cocok!
+                playSoundEffect('correct');
+                matchScore += 10;
+                solvedPairsCount++;
+                document.getElementById('match-score').textContent = matchScore;
+
+                leftBtn.classList.remove('match-selected');
+                rightBtn.classList.remove('match-selected');
+                leftBtn.classList.add('match-solved');
+                rightBtn.classList.add('match-solved');
+                leftBtn.disabled = true;
+                rightBtn.disabled = true;
+
+                const matchedItem = questionsData.find(q => q.id === selectedLeftId);
+                statusEl.textContent = `🎉 Cocok! "${matchedItem.learnSentence}"`;
+                statusEl.className = "mt-5 text-center font-bold text-sm sm:text-base text-emerald-600 min-h-[28px]";
+
+                selectedLeftId = null;
+                selectedRightId = null;
+
+                // Cek jika 4 pasangan di ronde ini sudah selesai
+                if (solvedPairsCount === 4) {
+                    setTimeout(() => {
+                        if (matchRound < 2) {
+                            matchRound++;
+                            setupMatchRound();
+                        } else {
+                            showResultScreen(matchScore, 80, 'match');
+                        }
+                    }, 1100);
+                }
+            } else {
+                // Pasangan Salah
+                playSoundEffect('wrong');
+                leftBtn.classList.add('option-wrong', 'animate-shake');
+                rightBtn.classList.add('option-wrong', 'animate-shake');
+
+                statusEl.textContent = "❌ Belum cocok, coba perhatikan lagi gambar dan kalimatnya!";
+                statusEl.className = "mt-5 text-center font-bold text-sm sm:text-base text-rose-600 min-h-[28px]";
+
+                const prevLeft = leftBtn;
+                const prevRight = rightBtn;
+                selectedLeftId = null;
+                selectedRightId = null;
+
+                setTimeout(() => {
+                    prevLeft.classList.remove('match-selected', 'option-wrong', 'animate-shake');
+                    prevRight.classList.remove('match-selected', 'option-wrong', 'animate-shake');
+                }, 550);
+            }
+        }
+
+        // ==========================================
+        // NAVIGASI LAYAR & MODE BELAJAR KATA (FLASHCARD)
+        // ==========================================
+        function showScreen(screenId) {
+            const screens = ['screen-menu', 'screen-learn', 'screen-quiz', 'screen-result', 'screen-match'];
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(screenId);
+            if (target) target.classList.remove('hidden');
+        }
+
+        function goHome() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            showScreen('screen-menu');
+        }
+
+        function startLearnMode() {
+            learnIdx = 0;
+            showScreen('screen-learn');
+            renderLearnCard();
+        }
+
+        function renderLearnCard() {
+            const item = questionsData[learnIdx];
+            document.getElementById('learn-counter').textContent = `${learnIdx + 1} / ${questionsData.length}`;
+            const cardEmojiEl = document.getElementById('card-emoji');
+            if (item.visualHtml) {
+                cardEmojiEl.innerHTML = item.visualHtml;
+            } else {
+                cardEmojiEl.textContent = item.emoji;
+            }
+            document.getElementById('card-room').textContent = `📍 ${item.location}`;
+            document.getElementById('card-en').textContent = item.learnSentence;
+            document.getElementById('card-id').textContent = item.learnTranslation;
+        }
+
+        function speakCurrentCard() {
+            const item = questionsData[learnIdx];
+            speakText(item.learnSentence);
+        }
+
+        function prevCard() {
+            learnIdx = (learnIdx - 1 + questionsData.length) % questionsData.length;
+            renderLearnCard();
+        }
+
+        function nextCard() {
+            learnIdx = (learnIdx + 1) % questionsData.length;
+            renderLearnCard();
+        }
+
+        // ==========================================
+        // AUDIO PELAFALAN (TTS) & EFEK SUARA (WEB AUDIO API)
+        // ==========================================
+        function speakText(text) {
+            try {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'en-US';
+                    utterance.rate = 0.85; // Sedikit lebih pelan agar jelas untuk anak kelas 3 SD
+                    window.speechSynthesis.speak(utterance);
+                }
+            } catch (err) {
+                console.warn('TTS tidak didukung pada browser ini:', err);
+            }
+        }
+
+        let audioCtx = null;
+        function playSoundEffect(type) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // Nada C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // Nada E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // Nada G5
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.setValueAtTime(175, now + 0.15);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                }
+            } catch (err) {
+                console.warn('AudioContext error:', err);
+            }
+        }
+    </script>
+</body>
+</html>
